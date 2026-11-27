@@ -10,10 +10,16 @@ import {
 import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
+import logo from "../assets/logo-navbar.png";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Header } from "../components/wireframe/Header";
 import { Footer } from "../components/wireframe/Footer";
 import { SITE_URL } from "../lib/site-url";
+import { fetchContent, mergeContent, CONTENT_DEFAULTS } from "../lib/site-content";
+import { absoluteUrl, ldScript, organizationSchema } from "../lib/schema";
+
+const HERO_IMAGE_URL =
+  "https://jjvoovmrnzszubkiqxab.supabase.co/storage/v1/object/public/media/IMAGEN%20WEB.jpg";
 
 function NotFoundComponent() {
   return (
@@ -79,9 +85,14 @@ function ErrorComponent({ error, reset }: { error: unknown; reset: () => void })
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
-  head: ({ matches }) => {
+  loader: async () => {
+    const contactoGuardado = await fetchContent("contacto").catch(() => null);
+    return { contacto: mergeContent(CONTENT_DEFAULTS.contacto, contactoGuardado) };
+  },
+  head: ({ matches, loaderData }) => {
     const pathname = matches[matches.length - 1]?.pathname ?? "/";
     const canonical = `${SITE_URL}${pathname}`;
+    const contacto = loaderData?.contacto ?? CONTENT_DEFAULTS.contacto;
     return {
       meta: [
         { charSet: "utf-8" },
@@ -95,8 +106,21 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         { name: "twitter:card", content: "summary_large_image" },
         { name: "twitter:title", content: "Inicio — Roche Realtors" },
         { name: "twitter:description", content: "Inmobiliaria boutique en Yucatán. Asesoría e inteligencia de mercado." },
-        { property: "og:image", content: "https://jjvoovmrnzszubkiqxab.supabase.co/storage/v1/object/public/media/IMAGEN%20WEB.jpg" },
-        { name: "twitter:image", content: "https://jjvoovmrnzszubkiqxab.supabase.co/storage/v1/object/public/media/IMAGEN%20WEB.jpg" },
+        { property: "og:image", content: HERO_IMAGE_URL },
+        { name: "twitter:image", content: HERO_IMAGE_URL },
+      ],
+      scripts: [
+        ldScript(
+          organizationSchema({
+            direccion: contacto.datos.direccion,
+            telefono: contacto.datos.telefono,
+            email: contacto.datos.email,
+            horario: contacto.datos.horario,
+            redes: contacto.redes,
+            logoUrl: absoluteUrl(logo)!,
+            imageUrl: HERO_IMAGE_URL,
+          }),
+        ),
       ],
       links: [
         {

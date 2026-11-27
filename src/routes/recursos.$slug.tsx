@@ -9,6 +9,7 @@ import {
 import { AgendaCita } from "@/components/wireframe/AgendaCita";
 import { FIRMA } from "@/content/textos";
 import { aArticulo, fetchArticuloPorSlug, useArticulos } from "@/lib/catalogos";
+import { absoluteUrl, articleSchema, breadcrumbSchema, ldScript } from "@/lib/schema";
 
 const META_GENERICA = "Artículos y análisis del mercado inmobiliario de Yucatán.";
 
@@ -20,7 +21,7 @@ export const Route = createFileRoute("/recursos/$slug")({
       return { fila: null };
     }
   },
-  head: ({ loaderData }) => {
+  head: ({ loaderData, params }) => {
     const fila = loaderData?.fila ?? null;
     if (!fila) {
       return {
@@ -29,6 +30,15 @@ export const Route = createFileRoute("/recursos/$slug")({
           { name: "description", content: META_GENERICA },
           { property: "og:title", content: "Artículo — Roche Realtors" },
           { property: "og:description", content: META_GENERICA },
+        ],
+        scripts: [
+          ldScript(
+            breadcrumbSchema([
+              { name: "Inicio", path: "/" },
+              { name: "Recursos", path: "/recursos" },
+              { name: "Artículo" },
+            ]),
+          ),
         ],
       };
     }
@@ -41,6 +51,24 @@ export const Route = createFileRoute("/recursos/$slug")({
         { name: "description", content: descripcion },
         { property: "og:title", content: titulo },
         { property: "og:description", content: descripcion },
+      ],
+      scripts: [
+        ldScript(
+          breadcrumbSchema([
+            { name: "Inicio", path: "/" },
+            { name: "Recursos", path: "/recursos" },
+            { name: art.titulo, path: `/recursos/${params.slug}` },
+          ]),
+        ),
+        ldScript(
+          articleSchema({
+            titulo: art.titulo,
+            descripcion,
+            slug: params.slug,
+            fechaIso: fila.fecha,
+            imagenUrl: absoluteUrl(art.imagen),
+          }),
+        ),
       ],
     };
   },

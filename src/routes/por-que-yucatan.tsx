@@ -14,6 +14,7 @@ import {
 import { AgendaCita } from "@/components/wireframe/AgendaCita";
 import { GaleriaCarrusel } from "@/components/wireframe/GaleriaCarrusel";
 import { useSiteContent } from "@/lib/site-content";
+import { breadcrumbSchema, ldScript } from "@/lib/schema";
 
 export const Route = createFileRoute("/por-que-yucatan")({
   head: () => ({
@@ -21,6 +22,11 @@ export const Route = createFileRoute("/por-que-yucatan")({
       { title: "Por qué Yucatán — Roche Realtors" },
       { name: "description", content: "La transformación de Yucatán: contexto, cultura y oportunidad." },
       { property: "og:title", content: "Por qué Yucatán — Roche Realtors" },
+    ],
+    scripts: [
+      ldScript(
+        breadcrumbSchema([{ name: "Inicio", path: "/" }, { name: "Por qué Yucatán", path: "/por-que-yucatan" }]),
+      ),
     ],
   }),
   component: PorQue,

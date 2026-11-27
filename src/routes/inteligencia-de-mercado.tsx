@@ -18,6 +18,7 @@ import {
 import { AgendaCita } from "@/components/wireframe/AgendaCita";
 import { PageHero } from "@/components/wireframe/PageHero";
 import { useSiteContent } from "@/lib/site-content";
+import { breadcrumbSchema, ldScript } from "@/lib/schema";
 
 export const Route = createFileRoute("/inteligencia-de-mercado")({
   head: () => ({
@@ -35,6 +36,14 @@ export const Route = createFileRoute("/inteligencia-de-mercado")({
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+    ],
+    scripts: [
+      ldScript(
+        breadcrumbSchema([
+          { name: "Inicio", path: "/" },
+          { name: "Inteligencia de mercado", path: "/inteligencia-de-mercado" },
+        ]),
+      ),
     ],
   }),
   component: Inteligencia,

@@ -9,19 +9,32 @@ import {
 } from "@/components/wireframe/primitives";
 import { AgendaCita } from "@/components/wireframe/AgendaCita";
 import { SocialList } from "@/components/wireframe/SocialIcons";
-import { useSiteContent } from "@/lib/site-content";
+import { CONTENT_DEFAULTS, fetchContent, mergeContent, useSiteContent } from "@/lib/site-content";
+import { breadcrumbSchema, faqPageSchema, ldScript } from "@/lib/schema";
 
 const EDGE_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/contacto`;
 
 export const Route = createFileRoute("/contacto")({
-  head: () => ({
-    meta: [
-      { title: "Contacto — Roche Realtors" },
-      { name: "description", content: "WhatsApp, videollamada y mail. Formulario, FAQ y agendamiento en una sola página." },
-      { property: "og:title", content: "Contacto — Roche Realtors" },
-      { property: "og:description", content: "Escríbanos por WhatsApp, agende una videollamada o envíenos un correo." },
-    ],
-  }),
+  loader: async () => {
+    const guardado = await fetchContent("contacto").catch(() => null);
+    return { contacto: mergeContent(CONTENT_DEFAULTS.contacto, guardado) };
+  },
+  head: ({ loaderData }) => {
+    const contacto = loaderData?.contacto ?? CONTENT_DEFAULTS.contacto;
+    const preguntas = contacto.faq.items;
+    return {
+      meta: [
+        { title: "Contacto — Roche Realtors" },
+        { name: "description", content: "WhatsApp, videollamada y mail. Formulario, FAQ y agendamiento en una sola página." },
+        { property: "og:title", content: "Contacto — Roche Realtors" },
+        { property: "og:description", content: "Escríbanos por WhatsApp, agende una videollamada o envíenos un correo." },
+      ],
+      scripts: [
+        ldScript(breadcrumbSchema([{ name: "Inicio", path: "/" }, { name: "Contacto", path: "/contacto" }])),
+        ...(preguntas.length > 0 ? [ldScript(faqPageSchema(preguntas))] : []),
+      ],
+    };
+  },
   component: Contacto,
 });
 

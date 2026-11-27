@@ -8,16 +8,41 @@ import {
   Prose,
 } from "@/components/wireframe/primitives";
 import { AgendaCita } from "@/components/wireframe/AgendaCita";
-import { useSiteContent } from "@/lib/site-content";
+import { CONTENT_DEFAULTS, fetchContent, mergeContent, useSiteContent } from "@/lib/site-content";
+import { absoluteUrl, breadcrumbSchema, ldScript, personSchema } from "@/lib/schema";
 
 export const Route = createFileRoute("/empresa")({
-  head: () => ({
-    meta: [
-      { title: "Empresa — Roche Realtors" },
-      { name: "description", content: "Más de 30 años de experiencia inmobiliaria en Yucatán." },
-      { property: "og:title", content: "Empresa — Roche Realtors" },
-    ],
-  }),
+  loader: async () => {
+    const guardado = await fetchContent("empresa").catch(() => null);
+    return { empresa: mergeContent(CONTENT_DEFAULTS.empresa, guardado) };
+  },
+  head: ({ loaderData }) => {
+    const empresa = loaderData?.empresa ?? CONTENT_DEFAULTS.empresa;
+    const roger =
+      empresa.equipo.find((m) => m.nombre.toLowerCase().includes("roger")) ?? empresa.equipo[0];
+    return {
+      meta: [
+        { title: "Empresa — Roche Realtors" },
+        { name: "description", content: "Más de 30 años de experiencia inmobiliaria en Yucatán." },
+        { property: "og:title", content: "Empresa — Roche Realtors" },
+      ],
+      scripts: [
+        ldScript(breadcrumbSchema([{ name: "Inicio", path: "/" }, { name: "Empresa", path: "/empresa" }])),
+        ...(roger
+          ? [
+              ldScript(
+                personSchema({
+                  nombre: roger.nombre,
+                  cargo: roger.cargo,
+                  bio: roger.bio,
+                  fotoUrl: absoluteUrl(roger.foto),
+                }),
+              ),
+            ]
+          : []),
+      ],
+    };
+  },
   component: Empresa,
 });
 

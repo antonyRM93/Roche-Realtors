@@ -12,6 +12,8 @@ import { AgendaCita } from "@/components/wireframe/AgendaCita";
 import { Lightbox } from "@/components/wireframe/Lightbox";
 import { PROPIEDADES_DEMO, amenidadesCompletas, type Propiedad } from "@/content/fichas";
 import { armarPropiedad, fetchPropiedadPorSlug, usePropiedad } from "@/lib/catalogos";
+import { breadcrumbSchema, ldScript, listingSchema, precioDesdeTexto } from "@/lib/schema";
+import { SITE_URL } from "@/lib/site-url";
 export const Route = createFileRoute("/propiedades/$id")({
   validateSearch: (search: Record<string, unknown>): { preview?: boolean } => ({
     preview:
@@ -27,7 +29,7 @@ export const Route = createFileRoute("/propiedades/$id")({
       return { fila: null };
     }
   },
-  head: ({ loaderData }) => {
+  head: ({ loaderData, params }) => {
     const fila = loaderData?.fila ?? null;
     if (!fila) {
       return {
@@ -46,6 +48,15 @@ export const Route = createFileRoute("/propiedades/$id")({
           { property: "og:type", content: "website" },
           { name: "twitter:card", content: "summary_large_image" },
         ],
+        scripts: [
+          ldScript(
+            breadcrumbSchema([
+              { name: "Inicio", path: "/" },
+              { name: "Propiedades", path: "/propiedades" },
+              { name: "Ficha de propiedad" },
+            ]),
+          ),
+        ],
       };
     }
     const p = armarPropiedad(fila);
@@ -54,6 +65,7 @@ export const Route = createFileRoute("/propiedades/$id")({
     const descripcion =
       p.descripcion[0] ??
       `${p.tipoPropiedad} en ${p.tipoOferta} en ${p.desarrollo ?? p.zonaAbierta ?? "Mérida, Yucatán"}.`;
+    const url = `${SITE_URL}/propiedades/${params.id}`;
     return {
       meta: [
         { title: titulo },
@@ -62,6 +74,25 @@ export const Route = createFileRoute("/propiedades/$id")({
         { property: "og:description", content: descripcion },
         { property: "og:type", content: "website" },
         { name: "twitter:card", content: "summary_large_image" },
+      ],
+      scripts: [
+        ldScript(
+          breadcrumbSchema([
+            { name: "Inicio", path: "/" },
+            { name: "Propiedades", path: "/propiedades" },
+            { name: p.nombre, path: `/propiedades/${params.id}` },
+          ]),
+        ),
+        ldScript(
+          listingSchema({
+            nombre: p.nombre,
+            descripcion,
+            url,
+            address: ubicacion,
+            images: p.galeria.map((g) => g.src).filter((src): src is string => Boolean(src)),
+            precio: precioDesdeTexto(p.precioMostrar === "precioM2" ? p.precioM2 : p.precio),
+          }),
+        ),
       ],
     };
   },

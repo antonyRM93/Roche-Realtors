@@ -12,17 +12,30 @@ import {
 import { AgendaCita } from "@/components/wireframe/AgendaCita";
 import { CATEGORIAS_RECURSOS } from "@/content/textos";
 import { useArticulos, useEstiloVida, useVideos } from "@/lib/catalogos";
-import { useSiteContent } from "@/lib/site-content";
+import { CONTENT_DEFAULTS, fetchContent, mergeContent, useSiteContent } from "@/lib/site-content";
+import { breadcrumbSchema, faqPageSchema, ldScript } from "@/lib/schema";
 
 export const Route = createFileRoute("/recursos/")({
-  head: () => ({
-    meta: [
-      { title: "Recursos — Roche Realtors" },
-      { name: "description", content: "Artículos, noticias y análisis del mercado inmobiliario de Yucatán." },
-      { property: "og:title", content: "Recursos — Roche Realtors" },
-      { property: "og:description", content: "Noticias, ley y normatividad y Termómetro Inmobiliario." },
-    ],
-  }),
+  loader: async () => {
+    const guardado = await fetchContent("recursos").catch(() => null);
+    return { recursos: mergeContent(CONTENT_DEFAULTS.recursos, guardado) };
+  },
+  head: ({ loaderData }) => {
+    const recursos = loaderData?.recursos ?? CONTENT_DEFAULTS.recursos;
+    const preguntas = recursos.faq.flatMap((g) => g.items);
+    return {
+      meta: [
+        { title: "Recursos — Roche Realtors" },
+        { name: "description", content: "Artículos, noticias y análisis del mercado inmobiliario de Yucatán." },
+        { property: "og:title", content: "Recursos — Roche Realtors" },
+        { property: "og:description", content: "Noticias, ley y normatividad y Termómetro Inmobiliario." },
+      ],
+      scripts: [
+        ldScript(breadcrumbSchema([{ name: "Inicio", path: "/" }, { name: "Recursos", path: "/recursos" }])),
+        ...(preguntas.length > 0 ? [ldScript(faqPageSchema(preguntas))] : []),
+      ],
+    };
+  },
   component: Recursos,
 });
 

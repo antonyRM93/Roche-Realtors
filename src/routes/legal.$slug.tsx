@@ -3,6 +3,7 @@ import { Breadcrumb, SectionBand } from "@/components/wireframe/primitives";
 import { AgendaCita } from "@/components/wireframe/AgendaCita";
 import { LEGALES } from "@/content/textos";
 import { useSiteContent } from "@/lib/site-content";
+import { breadcrumbSchema, ldScript } from "@/lib/schema";
 
 export const Route = createFileRoute("/legal/$slug")({
   loader: ({ params }) => {
@@ -10,7 +11,7 @@ export const Route = createFileRoute("/legal/$slug")({
     if (!doc) throw notFound();
     return { doc };
   },
-  head: ({ loaderData }) => {
+  head: ({ loaderData, params }) => {
     if (!loaderData) {
       return {
         meta: [
@@ -28,6 +29,15 @@ export const Route = createFileRoute("/legal/$slug")({
         { property: "og:description", content: resumen },
         { property: "og:type", content: "article" },
         { name: "twitter:card", content: "summary_large_image" },
+      ],
+      scripts: [
+        ldScript(
+          breadcrumbSchema([
+            { name: "Inicio", path: "/" },
+            { name: "Área legal" },
+            { name: titulo, path: `/legal/${params.slug}` },
+          ]),
+        ),
       ],
     };
   },

@@ -12,6 +12,8 @@ import { AgendaCita } from "@/components/wireframe/AgendaCita";
 import { Lightbox } from "@/components/wireframe/Lightbox";
 import { DESARROLLO_DEMO, textoPrecioDesde } from "@/content/fichas";
 import { armarDesarrollo, fetchDesarrolloPorSlug, useDesarrollo } from "@/lib/catalogos";
+import { availabilityDesarrollo, breadcrumbSchema, ldScript, listingSchema, precioDesdeTexto } from "@/lib/schema";
+import { SITE_URL } from "@/lib/site-url";
 
 export const Route = createFileRoute("/desarrollos/$id")({
   validateSearch: (search: Record<string, unknown>): { preview?: boolean } => ({
@@ -28,11 +30,12 @@ export const Route = createFileRoute("/desarrollos/$id")({
       return { fila: null };
     }
   },
-  head: ({ loaderData }) => {
+  head: ({ loaderData, params }) => {
     const d = armarDesarrollo(loaderData?.fila ?? null);
     const titulo = loaderData?.fila
       ? `${d.nombre} — Desarrollos · Roche Realtors`
       : `${DESARROLLO_DEMO.nombre} — Desarrollos · Roche Realtors`;
+    const url = `${SITE_URL}/desarrollos/${params.id}`;
     return {
       meta: [
         { title: titulo },
@@ -41,6 +44,26 @@ export const Route = createFileRoute("/desarrollos/$id")({
         { property: "og:description", content: d.descripcionCorta },
         { property: "og:type", content: "website" },
         { name: "twitter:card", content: "summary_large_image" },
+      ],
+      scripts: [
+        ldScript(
+          breadcrumbSchema([
+            { name: "Inicio", path: "/" },
+            { name: "Desarrollos", path: "/desarrollos" },
+            { name: d.nombre, path: `/desarrollos/${params.id}` },
+          ]),
+        ),
+        ldScript(
+          listingSchema({
+            nombre: d.nombre,
+            descripcion: d.descripcionCorta,
+            url,
+            address: d.ubicacion,
+            images: d.galeria.map((g) => g.src).filter((src): src is string => Boolean(src)),
+            precio: precioDesdeTexto(d.desde?.monto),
+            availability: availabilityDesarrollo(d.disponibilidad),
+          }),
+        ),
       ],
     };
   },
