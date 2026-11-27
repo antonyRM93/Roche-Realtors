@@ -12,8 +12,20 @@ import { AgendaCita } from "@/components/wireframe/AgendaCita";
 import { Lightbox } from "@/components/wireframe/Lightbox";
 import { PROPIEDADES_DEMO, amenidadesCompletas, type Propiedad } from "@/content/fichas";
 import { armarPropiedad, fetchPropiedadPorSlug, usePropiedad } from "@/lib/catalogos";
-import { breadcrumbSchema, ldScript, listingSchema, precioDesdeTexto } from "@/lib/schema";
+import { absoluteUrl, breadcrumbSchema, ldScript, listingSchema, precioDesdeTexto } from "@/lib/schema";
 import { SITE_URL } from "@/lib/site-url";
+import heroImage from "../assets/roche-realtors-bienes-raices-yucatan-og.jpg";
+
+const IMAGEN_GENERICA = absoluteUrl(heroImage)!;
+
+/**
+ * `desarrollo`/`zonaAbierta` llegan como cadena vacía (no `undefined`) cuando
+ * el admin no los llenó, así que `??` no basta para caer al valor genérico.
+ */
+function ubicacionDe(p: { desarrollo?: string; zonaAbierta?: string }): string {
+  return p.desarrollo || p.zonaAbierta || "Mérida, Yucatán";
+}
+
 export const Route = createFileRoute("/propiedades/$id")({
   validateSearch: (search: Record<string, unknown>): { preview?: boolean } => ({
     preview:
@@ -60,12 +72,14 @@ export const Route = createFileRoute("/propiedades/$id")({
       };
     }
     const p = armarPropiedad(fila);
-    const ubicacion = p.desarrollo ?? p.zonaAbierta ?? "Mérida, Yucatán";
+    const ubicacion = ubicacionDe(p);
     const titulo = `${p.tipoPropiedad} en ${p.tipoOferta.toLowerCase()} en ${ubicacion} | Roche Realtors`;
     const descripcion =
       p.descripcion[0] ??
-      `${p.tipoPropiedad} en ${p.tipoOferta} en ${p.desarrollo ?? p.zonaAbierta ?? "Mérida, Yucatán"}.`;
+      `${p.tipoPropiedad} en ${p.tipoOferta} en ${ubicacion}.`;
     const url = `${SITE_URL}/propiedades/${params.id}`;
+    const imagenes = p.galeria.map((g) => g.src).filter((src): src is string => Boolean(src));
+    const imagenPrincipal = absoluteUrl(imagenes[0]) ?? IMAGEN_GENERICA;
     return {
       meta: [
         { title: titulo },
@@ -73,7 +87,9 @@ export const Route = createFileRoute("/propiedades/$id")({
         { property: "og:title", content: titulo },
         { property: "og:description", content: descripcion },
         { property: "og:type", content: "website" },
+        { property: "og:image", content: imagenPrincipal },
         { name: "twitter:card", content: "summary_large_image" },
+        { name: "twitter:image", content: imagenPrincipal },
       ],
       scripts: [
         ldScript(
@@ -89,7 +105,7 @@ export const Route = createFileRoute("/propiedades/$id")({
             descripcion,
             url,
             address: ubicacion,
-            images: p.galeria.map((g) => g.src).filter((src): src is string => Boolean(src)),
+            images: imagenes,
             precio: precioDesdeTexto(p.precioMostrar === "precioM2" ? p.precioM2 : p.precio),
           }),
         ),
@@ -238,9 +254,7 @@ function Ficha() {
                 {p.tipoPropiedad} · {p.tipoOferta}
               </div>
               <h1 className="mt-4 page-title font-semibold tracking-tight">{p.nombre}</h1>
-              <p className="mt-3 text-sm text-muted-foreground">
-                {p.desarrollo ?? p.zonaAbierta ?? "Mérida, Yucatán"}
-              </p>
+              <p className="mt-3 text-sm text-muted-foreground">{ubicacionDe(p)}</p>
             </Reveal>
             <Reveal delay={80} className="mt-8 space-y-5">
               {p.descripcion.map((t, i) => (
@@ -355,7 +369,7 @@ function Ficha() {
 
       {/* Ubicación */}
       <SectionBand bg={p.video !== undefined ? "gray" : undefined}>
-        <SectionHeader eyebrow="Ubicación" title={p.desarrollo ?? p.zonaAbierta ?? "Mérida, Yucatán"} />
+        <SectionHeader eyebrow="Ubicación" title={ubicacionDe(p)} />
         <Reveal className="overflow-hidden rounded-3xl">
           {p.mapa ? (
             p.mapa.includes("google.com/maps") ? (

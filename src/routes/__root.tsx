@@ -90,8 +90,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     return { contacto: mergeContent(CONTENT_DEFAULTS.contacto, contactoGuardado) };
   },
   head: ({ matches, loaderData }) => {
-    const pathname = matches[matches.length - 1]?.pathname ?? "/";
+    const rawPathname = matches[matches.length - 1]?.pathname ?? "/";
+    // Las rutas índice (p. ej. "/propiedades/") resuelven con diagonal final,
+    // pero esa URL redirige a la versión sin diagonal: la canónica debe
+    // apuntar a la URL final, no a una que a su vez redirige.
+    const pathname = rawPathname.length > 1 ? rawPathname.replace(/\/+$/, "") : rawPathname;
     const canonical = `${SITE_URL}${pathname}`;
+    const esNotFound = matches.some((m) => (m as { _notFound?: boolean })._notFound);
     const contacto = loaderData?.contacto ?? CONTENT_DEFAULTS.contacto;
     return {
       meta: [
@@ -108,6 +113,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         { name: "twitter:description", content: "Inmobiliaria boutique en Yucatán. Asesoría e inteligencia de mercado." },
         { property: "og:image", content: HERO_IMAGE_URL },
         { name: "twitter:image", content: HERO_IMAGE_URL },
+        ...(esNotFound
+          ? [
+              { title: "Página no encontrada — Roche Realtors" },
+              { name: "robots", content: "noindex" },
+            ]
+          : []),
       ],
       scripts: [
         ldScript(
@@ -134,7 +145,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           rel: "stylesheet",
           href: "https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Figtree:wght@300;400;500;600&family=Cormorant+Garamond:wght@300;400;500;600&display=swap",
         },
-        { rel: "canonical", href: canonical },
+        // Una página 404 no tiene una URL "canónica" propia: la diagonal
+        // solicitada no es una copia de ninguna página real del sitio.
+        ...(esNotFound ? [] : [{ rel: "canonical", href: canonical }]),
       ],
     };
   },

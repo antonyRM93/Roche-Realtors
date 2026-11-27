@@ -12,8 +12,18 @@ import { AgendaCita } from "@/components/wireframe/AgendaCita";
 import { Lightbox } from "@/components/wireframe/Lightbox";
 import { DESARROLLO_DEMO, textoPrecioDesde } from "@/content/fichas";
 import { armarDesarrollo, fetchDesarrolloPorSlug, useDesarrollo } from "@/lib/catalogos";
-import { availabilityDesarrollo, breadcrumbSchema, ldScript, listingSchema, precioDesdeTexto } from "@/lib/schema";
+import {
+  absoluteUrl,
+  availabilityDesarrollo,
+  breadcrumbSchema,
+  ldScript,
+  listingSchema,
+  precioDesdeTexto,
+} from "@/lib/schema";
 import { SITE_URL } from "@/lib/site-url";
+import heroImage from "../assets/roche-realtors-bienes-raices-yucatan-og.jpg";
+
+const IMAGEN_GENERICA = absoluteUrl(heroImage)!;
 
 export const Route = createFileRoute("/desarrollos/$id")({
   validateSearch: (search: Record<string, unknown>): { preview?: boolean } => ({
@@ -36,6 +46,8 @@ export const Route = createFileRoute("/desarrollos/$id")({
       ? `${d.nombre} — Desarrollos · Roche Realtors`
       : `${DESARROLLO_DEMO.nombre} — Desarrollos · Roche Realtors`;
     const url = `${SITE_URL}/desarrollos/${params.id}`;
+    const imagenes = d.galeria.map((g) => g.src).filter((src): src is string => Boolean(src));
+    const imagenPrincipal = absoluteUrl(d.imagen) ?? absoluteUrl(imagenes[0]) ?? IMAGEN_GENERICA;
     return {
       meta: [
         { title: titulo },
@@ -43,7 +55,9 @@ export const Route = createFileRoute("/desarrollos/$id")({
         { property: "og:title", content: `${d.nombre} — Roche Realtors` },
         { property: "og:description", content: d.descripcionCorta },
         { property: "og:type", content: "website" },
+        { property: "og:image", content: imagenPrincipal },
         { name: "twitter:card", content: "summary_large_image" },
+        { name: "twitter:image", content: imagenPrincipal },
       ],
       scripts: [
         ldScript(
@@ -59,7 +73,7 @@ export const Route = createFileRoute("/desarrollos/$id")({
             descripcion: d.descripcionCorta,
             url,
             address: d.ubicacion,
-            images: d.galeria.map((g) => g.src).filter((src): src is string => Boolean(src)),
+            images: imagenes,
             precio: precioDesdeTexto(d.desde?.monto),
             availability: availabilityDesarrollo(d.disponibilidad),
           }),

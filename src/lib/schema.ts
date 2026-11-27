@@ -25,15 +25,52 @@ export function absoluteUrl(url?: string | null): string | undefined {
 export const ORGANIZATION_ID = `${SITE_URL}/#organization`;
 export const ROGER_ROCHE_ID = `${SITE_URL}/empresa#roger-roche`;
 
-/** Un URL cuenta como "real" solo si, además del dominio, tiene una ruta/handle. */
+/**
+ * Un URL cuenta como "real" solo si, además del dominio, tiene una ruta/handle.
+ * De paso quita parámetros de idioma/sesión (p. ej. `locale` de Facebook) que
+ * no aportan nada a un `sameAs` y varían según cómo se copió el enlace.
+ */
 function urlConHandle(url: string | undefined | null): string | null {
   if (!url) return null;
   try {
     const u = new URL(url);
-    return u.pathname.replace(/\/+$/, "") ? url : null;
+    if (!u.pathname.replace(/\/+$/, "")) return null;
+    u.searchParams.delete("locale");
+    return u.toString();
   } catch {
     return null;
   }
+}
+
+const DIA_A_ABREVIATURA: Record<string, string> = {
+  lun: "Mo",
+  mar: "Tu",
+  mie: "We",
+  mié: "We",
+  jue: "Th",
+  vie: "Fr",
+  sab: "Sa",
+  sáb: "Sa",
+  dom: "Su",
+};
+
+/**
+ * Convierte un horario en texto libre del CMS (p. ej. "Lun–Vie · 9:00–18:00")
+ * al formato de rango que exige `openingHours` de schema.org
+ * ("Mo-Fr 09:00-18:00"). Si el texto no coincide con el patrón esperado,
+ * devuelve `undefined` en vez de inventar un horario.
+ */
+export function openingHoursValido(horario: string): string | undefined {
+  const m = horario.match(
+    /^(\p{L}+)\s*[–-]\s*(\p{L}+)\s*(?:[·|])?\s*(\d{1,2}):(\d{2})\s*[–-]\s*(\d{1,2}):(\d{2})$/u,
+  );
+  if (!m) return undefined;
+  const [, diaIni, diaFin, h1, m1, h2, m2] = m;
+  const d1 = DIA_A_ABREVIATURA[diaIni.toLowerCase()];
+  const d2 = DIA_A_ABREVIATURA[diaFin.toLowerCase()];
+  if (!d1 || !d2) return undefined;
+  const pad = (s: string) => s.padStart(2, "0");
+  return `${d1}-${d2} ${pad(h1)}:${m1}-${pad(h2)}:${m2}`;
 }
 
 /**
@@ -54,6 +91,7 @@ export function organizationSchema(opts: {
   const sameAs = [opts.redes.instagram, opts.redes.facebook, opts.redes.youtube, opts.redes.linkedin]
     .map(urlConHandle)
     .filter((u): u is string => u !== null);
+  const openingHours = openingHoursValido(opts.horario);
   return {
     "@context": "https://schema.org",
     "@type": "RealEstateAgent",
@@ -67,7 +105,7 @@ export function organizationSchema(opts: {
     areaServed: "Mérida y Yucatán, México",
     telephone: opts.telefono,
     email: opts.email,
-    openingHours: opts.horario,
+    ...(openingHours ? { openingHours } : {}),
     ...(sameAs.length > 0 ? { sameAs } : {}),
   };
 }
