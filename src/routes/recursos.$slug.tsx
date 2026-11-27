@@ -8,17 +8,42 @@ import {
 } from "@/components/wireframe/primitives";
 import { AgendaCita } from "@/components/wireframe/AgendaCita";
 import { FIRMA } from "@/content/textos";
-import { useArticulos } from "@/lib/catalogos";
+import { aArticulo, fetchArticuloPorSlug, useArticulos } from "@/lib/catalogos";
+
+const META_GENERICA = "Artículos y análisis del mercado inmobiliario de Yucatán.";
 
 export const Route = createFileRoute("/recursos/$slug")({
-  head: () => ({
-    meta: [
-      { title: "Artículo — Roche Realtors" },
-      { name: "description", content: "Artículos y análisis del mercado inmobiliario de Yucatán." },
-      { property: "og:title", content: "Artículo — Roche Realtors" },
-      { property: "og:description", content: "Artículos y análisis del mercado inmobiliario de Yucatán." },
-    ],
-  }),
+  loader: async ({ params }) => {
+    try {
+      return { fila: await fetchArticuloPorSlug(params.slug) };
+    } catch {
+      return { fila: null };
+    }
+  },
+  head: ({ loaderData }) => {
+    const fila = loaderData?.fila ?? null;
+    if (!fila) {
+      return {
+        meta: [
+          { title: "Artículo — Roche Realtors" },
+          { name: "description", content: META_GENERICA },
+          { property: "og:title", content: "Artículo — Roche Realtors" },
+          { property: "og:description", content: META_GENERICA },
+        ],
+      };
+    }
+    const art = aArticulo(fila);
+    const titulo = `${art.titulo} | Roche Realtors`;
+    const descripcion = art.entradilla || META_GENERICA;
+    return {
+      meta: [
+        { title: titulo },
+        { name: "description", content: descripcion },
+        { property: "og:title", content: titulo },
+        { property: "og:description", content: descripcion },
+      ],
+    };
+  },
   component: Articulo,
 });
 

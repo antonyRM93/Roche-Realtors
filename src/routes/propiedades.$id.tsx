@@ -49,7 +49,8 @@ export const Route = createFileRoute("/propiedades/$id")({
       };
     }
     const p = armarPropiedad(fila);
-    const titulo = `${p.nombre} — Roche Realtors`;
+    const ubicacion = p.desarrollo ?? p.zonaAbierta ?? "Mérida, Yucatán";
+    const titulo = `${p.tipoPropiedad} en ${p.tipoOferta.toLowerCase()} en ${ubicacion} | Roche Realtors`;
     const descripcion =
       p.descripcion[0] ??
       `${p.tipoPropiedad} en ${p.tipoOferta} en ${p.desarrollo ?? p.zonaAbierta ?? "Mérida, Yucatán"}.`;

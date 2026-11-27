@@ -36,9 +36,9 @@ function sanitizeImg(url: string | null | undefined): string | undefined {
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Inicio — Roche Realtors" },
+      { title: "Bienes Raíces en Mérida y Yucatán | Roche Realtors" },
       { name: "description", content: "Inmobiliaria boutique en Yucatán. Asesoría e inteligencia de mercado." },
-      { property: "og:title", content: "Inicio — Roche Realtors" },
+      { property: "og:title", content: "Bienes Raíces en Mérida y Yucatán | Roche Realtors" },
       { property: "og:description", content: "Inmobiliaria boutique en Yucatán. Asesoría e inteligencia de mercado." },
     ],
   }),

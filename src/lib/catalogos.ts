@@ -63,7 +63,7 @@ type FilaArticulo = {
   data: Record<string, unknown>;
 };
 
-function aArticulo(f: FilaArticulo): Articulo & { fecha?: string } {
+export function aArticulo(f: FilaArticulo): Articulo & { fecha?: string } {
   const d = f.data ?? {};
   return {
     slug: f.slug,
@@ -97,6 +97,23 @@ export function useArticulos(): (Articulo & { fecha?: string })[] {
   });
   if (!data || data.length === 0) return ARTICULOS;
   return data.map(aArticulo);
+}
+
+/**
+ * Lectura de un artículo por slug, usable desde el `loader` de la ruta
+ * `/recursos/$slug` (que corre en el servidor), para que el título y la
+ * descripción de la ficha lleguen con el dato real en el HTML.
+ */
+export async function fetchArticuloPorSlug(slug: string): Promise<FilaArticulo | null> {
+  const { data, error } = await supabase
+    .from("articulos")
+    .select("slug,titulo,categoria,fecha,data")
+    .eq("slug", slug)
+    .eq("estado", "publicado")
+    .eq("archivado", false)
+    .maybeSingle();
+  if (error) throw error;
+  return (data ?? null) as unknown as FilaArticulo | null;
 }
 
 /**
