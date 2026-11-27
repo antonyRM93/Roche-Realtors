@@ -145,10 +145,26 @@ export const CONTENT_DEFAULTS = {
       newsletterEtiqueta: "Correo electrónico",
       newsletterBoton: "Suscribirme",
       imagenes: [
-        { desktop: banner2, mobile: banner2m },
-        { desktop: banner3, mobile: banner3m },
-        { desktop: banner4, mobile: banner4m },
-        { desktop: banner7, mobile: banner7m },
+        {
+          desktop: banner2,
+          mobile: banner2m,
+          alt: "Asesor de Roche Realtors junto a una alberca infinita con vista a la selva de Yucatán al atardecer",
+        },
+        {
+          desktop: banner3,
+          mobile: banner3m,
+          alt: "Asesor de Roche Realtors en oficina con reportes y datos del mercado inmobiliario de Mérida",
+        },
+        {
+          desktop: banner4,
+          mobile: banner4m,
+          alt: "Asesor de Roche Realtors frente a una mansión colonial del Paseo de Montejo, Mérida",
+        },
+        {
+          desktop: banner7,
+          mobile: banner7m,
+          alt: "Asesor de Roche Realtors ante escenarios de inversión comercial e industrial en Yucatán",
+        },
       ],
     },
     aliados: {

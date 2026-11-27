@@ -93,7 +93,7 @@ function Articulo() {
           {art ? art.entradilla : "Bajada / subtítulo del artículo (contenido dinámico)."}
         </p>
         <div className="mt-5 text-xs text-muted-foreground border-y border-border py-3">
-          <span>Roger Roche M. · DD MMM AAAA</span>
+          <span>Roger Roche M.{art?.fecha ? ` · ${art.fecha}` : ""}</span>
         </div>
       </div>
 

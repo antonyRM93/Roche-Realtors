@@ -14,6 +14,7 @@ import { Route as AdminRouteImport } from './routes/admin'
 import { Route as ContactoRouteImport } from './routes/contacto'
 import { Route as EmpresaRouteImport } from './routes/empresa'
 import { Route as InteligenciaDeMercadoRouteImport } from './routes/inteligencia-de-mercado'
+import { Route as LlmsDottxtRouteImport } from './routes/llms[.]txt'
 import { Route as PorQueYucatanRouteImport } from './routes/por-que-yucatan'
 import { Route as RecursosRouteImport } from './routes/recursos'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
@@ -57,6 +58,11 @@ const EmpresaRoute = EmpresaRouteImport.update({
 const InteligenciaDeMercadoRoute = InteligenciaDeMercadoRouteImport.update({
   id: '/inteligencia-de-mercado',
   path: '/inteligencia-de-mercado',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LlmsDottxtRoute = LlmsDottxtRouteImport.update({
+  id: '/llms.txt',
+  path: '/llms.txt',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PorQueYucatanRoute = PorQueYucatanRouteImport.update({
@@ -161,6 +167,7 @@ export interface FileRoutesByFullPath {
   '/contacto': typeof ContactoRoute
   '/empresa': typeof EmpresaRoute
   '/inteligencia-de-mercado': typeof InteligenciaDeMercadoRoute
+  '/llms.txt': typeof LlmsDottxtRoute
   '/por-que-yucatan': typeof PorQueYucatanRoute
   '/recursos': typeof RecursosRouteWithChildren
   '/reset-password': typeof ResetPasswordRoute
@@ -186,6 +193,7 @@ export interface FileRoutesByTo {
   '/contacto': typeof ContactoRoute
   '/empresa': typeof EmpresaRoute
   '/inteligencia-de-mercado': typeof InteligenciaDeMercadoRoute
+  '/llms.txt': typeof LlmsDottxtRoute
   '/por-que-yucatan': typeof PorQueYucatanRoute
   '/reset-password': typeof ResetPasswordRoute
   '/robots.txt': typeof RobotsDottxtRoute
@@ -212,6 +220,7 @@ export interface FileRoutesById {
   '/contacto': typeof ContactoRoute
   '/empresa': typeof EmpresaRoute
   '/inteligencia-de-mercado': typeof InteligenciaDeMercadoRoute
+  '/llms.txt': typeof LlmsDottxtRoute
   '/por-que-yucatan': typeof PorQueYucatanRoute
   '/recursos': typeof RecursosRouteWithChildren
   '/reset-password': typeof ResetPasswordRoute
@@ -240,6 +249,7 @@ export interface FileRouteTypes {
     | '/contacto'
     | '/empresa'
     | '/inteligencia-de-mercado'
+    | '/llms.txt'
     | '/por-que-yucatan'
     | '/recursos'
     | '/reset-password'
@@ -265,6 +275,7 @@ export interface FileRouteTypes {
     | '/contacto'
     | '/empresa'
     | '/inteligencia-de-mercado'
+    | '/llms.txt'
     | '/por-que-yucatan'
     | '/reset-password'
     | '/robots.txt'
@@ -290,6 +301,7 @@ export interface FileRouteTypes {
     | '/contacto'
     | '/empresa'
     | '/inteligencia-de-mercado'
+    | '/llms.txt'
     | '/por-que-yucatan'
     | '/recursos'
     | '/reset-password'
@@ -317,6 +329,7 @@ export interface RootRouteChildren {
   ContactoRoute: typeof ContactoRoute
   EmpresaRoute: typeof EmpresaRoute
   InteligenciaDeMercadoRoute: typeof InteligenciaDeMercadoRoute
+  LlmsDottxtRoute: typeof LlmsDottxtRoute
   PorQueYucatanRoute: typeof PorQueYucatanRoute
   RecursosRoute: typeof RecursosRouteWithChildren
   ResetPasswordRoute: typeof ResetPasswordRoute
@@ -364,6 +377,13 @@ declare module '@tanstack/react-router' {
       path: '/inteligencia-de-mercado'
       fullPath: '/inteligencia-de-mercado'
       preLoaderRoute: typeof InteligenciaDeMercadoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/llms.txt': {
+      id: '/llms.txt'
+      path: '/llms.txt'
+      fullPath: '/llms.txt'
+      preLoaderRoute: typeof LlmsDottxtRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/por-que-yucatan': {
@@ -544,6 +564,7 @@ const rootRouteChildren: RootRouteChildren = {
   ContactoRoute: ContactoRoute,
   EmpresaRoute: EmpresaRoute,
   InteligenciaDeMercadoRoute: InteligenciaDeMercadoRoute,
+  LlmsDottxtRoute: LlmsDottxtRoute,
   PorQueYucatanRoute: PorQueYucatanRoute,
   RecursosRoute: RecursosRouteWithChildren,
   ResetPasswordRoute: ResetPasswordRoute,

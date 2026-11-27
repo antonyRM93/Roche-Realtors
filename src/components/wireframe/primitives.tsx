@@ -302,7 +302,7 @@ export function PropertyCard({
         </span>
       </div>
       <div className="p-6 space-y-2.5 flex-1 flex flex-col">
-        <div className="text-lg font-semibold text-foreground tracking-tight">{title}</div>
+        <h3 className="text-lg font-semibold text-foreground tracking-tight">{title}</h3>
         <div className="text-[11px] uppercase tracking-[0.22em] text-gold-soft">{tipo}</div>
         <div className="text-sm text-muted-foreground">{zona}</div>
         {detalle.length > 0 && (
@@ -329,12 +329,11 @@ export function ResourceCard({ hasPlay = false }: { hasPlay?: boolean }) {
       </div>
       <div className="p-6 space-y-3">
         <span className="card-label">Categoría</span>
-        <div className="text-lg font-semibold text-foreground tracking-tight">
+        <h3 className="text-lg font-semibold text-foreground tracking-tight">
           Título del recurso
-        </div>
+        </h3>
         <ParaPH lines={2} />
-        <div className="flex items-center justify-between pt-2 text-xs text-muted-foreground">
-          <span>DD MMM AAAA</span>
+        <div className="flex items-center justify-end pt-2 text-xs text-muted-foreground">
           <span className="transition-colors group-hover:text-gold">Leer más →</span>
         </div>
       </div>

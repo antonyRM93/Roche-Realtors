@@ -11,6 +11,7 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import logo from "../assets/logo-navbar.png";
+import heroImage from "../assets/roche-realtors-bienes-raices-yucatan-og.jpg";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Header } from "../components/wireframe/Header";
 import { Footer } from "../components/wireframe/Footer";
@@ -18,8 +19,7 @@ import { SITE_URL } from "../lib/site-url";
 import { fetchContent, mergeContent, CONTENT_DEFAULTS } from "../lib/site-content";
 import { absoluteUrl, ldScript, organizationSchema } from "../lib/schema";
 
-const HERO_IMAGE_URL =
-  "https://jjvoovmrnzszubkiqxab.supabase.co/storage/v1/object/public/media/IMAGEN%20WEB.jpg";
+const HERO_IMAGE_URL = absoluteUrl(heroImage)!;
 
 function NotFoundComponent() {
   return (

@@ -90,7 +90,7 @@ function Home() {
             <source media="(max-width: 767px)" srcSet={img.mobile} />
             <img
               src={img.desktop}
-              alt="Roche Realtors"
+              alt={img.alt}
               className={`absolute inset-0 w-full h-full object-cover object-top transition-all duration-[1600ms] ease-out ${
                 i === slide ? "opacity-100 scale-100" : "opacity-0 scale-105"
               }`}
@@ -265,7 +265,7 @@ function Home() {
                         </span>
                       </div>
                       <div className="p-6 space-y-3">
-                        <div className="text-lg font-semibold tracking-tight">{d.nombre}</div>
+                        <h3 className="text-lg font-semibold tracking-tight">{d.nombre}</h3>
                         <div className="text-[11px] uppercase tracking-[0.22em] text-gold-soft">
                           {d.tipoDesarrollo}
                         </div>
@@ -288,7 +288,7 @@ function Home() {
                       <ImagePH label="IMAGEN DESARROLLO" aspect="16 / 9" />
                     </div>
                     <div className="p-6 space-y-3">
-                      <div className="text-lg font-semibold tracking-tight">Nombre del desarrollo</div>
+                      <h3 className="text-lg font-semibold tracking-tight">Nombre del desarrollo</h3>
                       <div className="text-[11px] uppercase tracking-[0.22em] text-gold-soft">
                         {["Residencial", "Comercial", "Mixto", "Industrial"][i % 4]}
                       </div>
@@ -358,7 +358,7 @@ function Home() {
                 <div className="mb-5 w-14 h-14 rounded-2xl bg-secondary flex items-center justify-center">
                   <img src={s.icon} alt="" aria-hidden className="w-8 h-8 object-contain" loading="lazy" />
                 </div>
-                <div className="text-lg font-semibold mb-3 tracking-tight">{s.title}</div>
+                <h3 className="text-lg font-semibold mb-3 tracking-tight">{s.title}</h3>
                 <p className="text-sm leading-7 text-muted-foreground">{s.desc}</p>
               </div>
             </Reveal>
@@ -395,9 +395,9 @@ function Home() {
                     </div>
                     <div className="p-6 space-y-3 flex-1 flex flex-col">
                       <span className="card-label">Termómetro Inmobiliario</span>
-                      <div className="text-lg font-semibold text-foreground tracking-tight line-clamp-2">
+                      <h3 className="text-lg font-semibold text-foreground tracking-tight line-clamp-2">
                         {ultimoVideo.titulo}
-                      </div>
+                      </h3>
                       <p className="text-sm leading-relaxed text-muted-foreground flex-1">
                         Duración {ultimoVideo.duracion}
                       </p>
@@ -431,9 +431,9 @@ function Home() {
                     </div>
                     <div className="p-6 space-y-3 flex-1 flex flex-col">
                       <span className="card-label">{ultimaNoticia.categoria}</span>
-                      <div className="text-lg font-semibold text-foreground tracking-tight line-clamp-2">
+                      <h3 className="text-lg font-semibold text-foreground tracking-tight line-clamp-2">
                         {ultimaNoticia.titulo}
-                      </div>
+                      </h3>
                       <p className="text-sm leading-relaxed text-muted-foreground flex-1 line-clamp-3">
                         {ultimaNoticia.entradilla}
                       </p>
@@ -468,9 +468,9 @@ function Home() {
                     </div>
                     <div className="p-6 space-y-3 flex-1 flex flex-col">
                       <span className="card-label">{ultimoEstiloVida.fuente || "Estilo de vida"}</span>
-                      <div className="text-lg font-semibold text-foreground tracking-tight line-clamp-2">
+                      <h3 className="text-lg font-semibold text-foreground tracking-tight line-clamp-2">
                         {ultimoEstiloVida.titulo}
-                      </div>
+                      </h3>
                       <p className="text-sm leading-relaxed text-muted-foreground flex-1 line-clamp-3">
                         {ultimoEstiloVida.texto}
                       </p>

@@ -63,7 +63,7 @@ function DevCard({ f }: { f: Ficha }) {
         <ImagePH label="Imagen desarrollo" aspect="16 / 9" />
       )}
       <div className="p-5 space-y-2">
-        <div className="text-lg font-semibold text-foreground">{f.nombre}</div>
+        <h3 className="text-lg font-semibold text-foreground">{f.nombre}</h3>
         <div className="text-[11px] uppercase tracking-[0.22em] text-gold-soft">{f.categoria}</div>
         <div className="text-xs text-muted-foreground">{f.zona}</div>
         <div className="text-xs text-muted-foreground">{f.productos}</div>
