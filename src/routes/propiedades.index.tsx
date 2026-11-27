@@ -11,12 +11,13 @@ import {
   Tab,
 } from "@/components/wireframe/primitives";
 import { AgendaCita } from "@/components/wireframe/AgendaCita";
-import { usePropiedades } from "@/lib/catalogos";
+import { fetchPropiedadesPublicadas, usePropiedades } from "@/lib/catalogos";
 import { fichaDeFila } from "@/lib/propiedad-card";
 import { precioANumero } from "@/lib/precio";
 import { MapaNorteMerida } from "@/components/wireframe/MapaNorteMerida";
 import { MapaCostaYucateca } from "@/components/wireframe/MapaCostaYucateca";
 export const Route = createFileRoute("/propiedades/")({
+  loader: async () => ({ propiedades: await fetchPropiedadesPublicadas().catch(() => []) }),
   head: () => ({
     meta: [
       { title: "Propiedades Curadas en Mérida y Yucatán — Roche Realtors" },
@@ -58,10 +59,17 @@ function Propiedades() {
       ? (cat: string) => cat === subTipo
       : EN_CATEGORIA[active]
     : undefined;
-  const fichas = usePropiedades()
+  const { propiedades: propiedadesSSR } = Route.useLoaderData();
+  const propiedades = usePropiedades(undefined, { initialData: propiedadesSSR });
+  const fichas = propiedades
     .filter((p) => filtro?.(p.categoria))
     .map(fichaDeFila)
     .sort((a, b) => precioANumero(a.precio) - precioANumero(b.precio));
+  // Catálogo completo, siempre presente en el HTML del servidor con enlaces
+  // reales a cada ficha: la grilla visible solo aparece tras elegir una
+  // categoría, así que sin esto los buscadores que no ejecutan JavaScript no
+  // encontrarían ningún enlace a las propiedades desde esta página.
+  const todasLasFichas = propiedades.map(fichaDeFila);
 
   return (
     <>
@@ -167,6 +175,24 @@ function Propiedades() {
             </div>
           )}
         </SectionBand>
+      )}
+
+      {/* Catálogo completo para buscadores: visualmente oculto (la grilla de
+          verdad aparece al elegir una categoría), pero con enlaces reales en
+          el HTML del servidor a cada ficha publicada. Va después de la
+          grilla visible para no competir con ella por los enlaces. */}
+      {todasLasFichas.length > 0 && (
+        <nav aria-label="Catálogo completo de propiedades" className="sr-only">
+          <ul>
+            {todasLasFichas.map((f) => (
+              <li key={f.slug}>
+                <Link to="/propiedades/$id" params={{ id: f.slug }}>
+                  {f.nombre} — {f.tipo} en {f.operacion}, {f.zona}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
       )}
 
       {/* 4. Zonas y colonias */}

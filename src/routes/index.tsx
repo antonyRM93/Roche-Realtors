@@ -21,6 +21,8 @@ import {
   useArticulosRecientes,
   useEstiloVidaReciente,
   useVideos,
+  fetchPropiedadesPublicadas,
+  fetchDesarrollosPublicados,
 } from "@/lib/catalogos";
 import { fichaDeFila } from "@/lib/propiedad-card";
 import { DESARROLLO_DEMO, type Desarrollo } from "@/content/fichas";
@@ -34,6 +36,13 @@ function sanitizeImg(url: string | null | undefined): string | undefined {
 
 
 export const Route = createFileRoute("/")({
+  loader: async () => {
+    const [propiedades, desarrollos] = await Promise.all([
+      fetchPropiedadesPublicadas().catch(() => []),
+      fetchDesarrollosPublicados().catch(() => []),
+    ]);
+    return { propiedades, desarrollos };
+  },
   head: () => ({
     meta: [
       { title: "Bienes Raíces en Mérida y Yucatán | Roche Realtors" },
@@ -50,7 +59,8 @@ function Home() {
   const cEmpresa = useSiteContent("empresa");
   const heroImages = c.hero.imagenes;
   const [slide, setSlide] = useState(0);
-  const propiedades = usePropiedades();
+  const loaderData = Route.useLoaderData();
+  const propiedades = usePropiedades(undefined, { initialData: loaderData.propiedades });
   const limiteDestacadas = limiteDestacadasHome(c.destacadas.cantidad);
   const destacadas = propiedades
     .filter((p) => p.destacada)
@@ -58,7 +68,7 @@ function Home() {
     .slice(0, limiteDestacadas)
     .map(fichaDeFila);
   const limiteDesarrollos = limiteDestacadasHome(c.desarrollosDestacados.cantidad);
-  const desarrollosDestacados = useDesarrollos()
+  const desarrollosDestacados = useDesarrollos({ initialData: loaderData.desarrollos })
     .filter((d) => d.destacado)
     .sort((a, b) => a.orden_destacada - b.orden_destacada)
     .slice(0, limiteDesarrollos)

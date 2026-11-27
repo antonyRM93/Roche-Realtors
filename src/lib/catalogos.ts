@@ -248,19 +248,31 @@ export type FilaPropiedad = {
   data: Record<string, unknown>;
 };
 
-export function usePropiedades(categoria?: string): FilaPropiedad[] {
+/**
+ * Lectura de todas las propiedades publicadas, usable tanto desde el hook
+ * público como desde el `loader` de una ruta de listado (que corre en el
+ * servidor), para que las tarjetas y sus enlaces lleguen ya armados en el
+ * HTML en vez de depender de que el navegador las vuelva a pedir.
+ */
+export async function fetchPropiedadesPublicadas(): Promise<FilaPropiedad[]> {
+  const { data, error } = await supabase
+    .from("propiedades")
+    .select("id,slug,nombre,categoria,destacada,orden_destacada,data")
+    .eq("estado", "publicada")
+    .eq("archivada", false)
+    .order("orden");
+  if (error) throw error;
+  return (data ?? []) as unknown as FilaPropiedad[];
+}
+
+export function usePropiedades(
+  categoria?: string,
+  opciones?: { initialData?: FilaPropiedad[] },
+): FilaPropiedad[] {
   const { data } = useQuery({
     queryKey: ["pub", "propiedades"],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("propiedades")
-        .select("id,slug,nombre,categoria,destacada,orden_destacada,data")
-        .eq("estado", "publicada")
-        .eq("archivada", false)
-        .order("orden");
-      if (error) throw error;
-      return (data ?? []) as unknown as FilaPropiedad[];
-    },
+    queryFn: fetchPropiedadesPublicadas,
+    initialData: opciones?.initialData,
     staleTime:
       typeof window !== "undefined" && (window as unknown as Record<string, unknown>).__E2E_TEST
         ? 0
@@ -327,19 +339,27 @@ export type FilaDesarrollo = {
   data: Record<string, unknown>;
 };
 
-export function useDesarrollos(): FilaDesarrollo[] {
+/**
+ * Lectura de todos los desarrollos publicados, usable tanto desde el hook
+ * público como desde el `loader` de una ruta de listado (que corre en el
+ * servidor), por la misma razón que `fetchPropiedadesPublicadas`.
+ */
+export async function fetchDesarrollosPublicados(): Promise<FilaDesarrollo[]> {
+  const { data, error } = await supabase
+    .from("desarrollos")
+    .select("id,slug,nombre,destacado,orden_destacada,data")
+    .eq("estado", "publicado")
+    .eq("archivado", false)
+    .order("orden");
+  if (error) throw error;
+  return (data ?? []) as unknown as FilaDesarrollo[];
+}
+
+export function useDesarrollos(opciones?: { initialData?: FilaDesarrollo[] }): FilaDesarrollo[] {
   const { data } = useQuery({
     queryKey: ["pub", "desarrollos"],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("desarrollos")
-        .select("id,slug,nombre,destacado,orden_destacada,data")
-        .eq("estado", "publicado")
-        .eq("archivado", false)
-        .order("orden");
-      if (error) throw error;
-      return (data ?? []) as unknown as FilaDesarrollo[];
-    },
+    queryFn: fetchDesarrollosPublicados,
+    initialData: opciones?.initialData,
     staleTime:
       typeof window !== "undefined" && (window as unknown as Record<string, unknown>).__E2E_TEST
         ? 0

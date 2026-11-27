@@ -9,7 +9,7 @@ import {
 } from "@/components/wireframe/primitives";
 import { AgendaCita } from "@/components/wireframe/AgendaCita";
 import { useSiteContent } from "@/lib/site-content";
-import { useDesarrollos } from "@/lib/catalogos";
+import { fetchDesarrollosPublicados, useDesarrollos } from "@/lib/catalogos";
 import { DESARROLLO_DEMO, textoPrecioDesde, type Desarrollo } from "@/content/fichas";
 import { precioANumero } from "@/lib/precio";
 
@@ -21,6 +21,7 @@ function sanitizeImg(url: string | null | undefined): string | undefined {
 }
 
 export const Route = createFileRoute("/desarrollos/")({
+  loader: async () => ({ desarrollos: await fetchDesarrollosPublicados().catch(() => []) }),
   head: () => ({
     meta: [
       { title: "Desarrollos — Roche Realtors" },
@@ -91,7 +92,8 @@ const PLACEHOLDERS: Ficha[] = [1, 2, 3, 4, 5, 6].map((i) => ({
 
 function Desarrollos() {
   const c = useSiteContent("desarrollos");
-  const filas = useDesarrollos();
+  const { desarrollos: desarrollosSSR } = Route.useLoaderData();
+  const filas = useDesarrollos({ initialData: desarrollosSSR });
   const [showList, setShowList] = useState(false);
   const listRef = useRef<HTMLDivElement>(null);
 
@@ -156,6 +158,25 @@ function Desarrollos() {
             </div>
           </SectionBand>
         </div>
+      )}
+
+      {/* Catálogo completo para buscadores: visualmente oculto (el listado de
+          verdad solo aparece tras pulsar "Ver desarrollos"), pero con
+          enlaces reales en el HTML del servidor a cada desarrollo publicado.
+          Va después del listado visible para no competir con él por los
+          enlaces. */}
+      {filas.length > 0 && (
+        <nav aria-label="Catálogo completo de desarrollos" className="sr-only">
+          <ul>
+            {fichas.map((f) => (
+              <li key={f.id}>
+                <Link to="/desarrollos/$id" params={{ id: f.id }}>
+                  {f.nombre}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
       )}
 
       <AgendaCita />
